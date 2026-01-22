@@ -1,0 +1,63 @@
+CREATE TABLE `invoiceConfigurations` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`userId` int NOT NULL,
+	`companyName` varchar(255) NOT NULL,
+	`companyTaxId` varchar(20) NOT NULL,
+	`companyAddress` text NOT NULL,
+	`companyCity` varchar(100) NOT NULL,
+	`companyState` varchar(2) NOT NULL,
+	`companyZipCode` varchar(20) NOT NULL,
+	`companyPhone` varchar(20),
+	`companyEmail` varchar(320),
+	`nfeEnvironment` enum('production','testing') NOT NULL DEFAULT 'testing',
+	`nfeCertificate` text,
+	`nfeCertificatePassword` varchar(255),
+	`nextInvoiceNumber` int NOT NULL DEFAULT 1,
+	`seriesNumber` varchar(20) NOT NULL DEFAULT '1',
+	`autoIssueInvoices` boolean NOT NULL DEFAULT false,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `invoiceConfigurations_id` PRIMARY KEY(`id`),
+	CONSTRAINT `invoiceConfigurations_userId_unique` UNIQUE(`userId`)
+);
+--> statement-breakpoint
+CREATE TABLE `invoiceItems` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`invoiceId` int NOT NULL,
+	`productId` int NOT NULL,
+	`description` varchar(500) NOT NULL,
+	`quantity` decimal(12,2) NOT NULL,
+	`unitPrice` decimal(12,2) NOT NULL,
+	`subtotal` decimal(12,2) NOT NULL,
+	`taxRate` decimal(5,2) DEFAULT '0',
+	`taxAmount` decimal(12,2) DEFAULT '0',
+	`ncm` varchar(20),
+	`cfop` varchar(10),
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `invoiceItems_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `invoices` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`userId` int NOT NULL,
+	`saleId` int,
+	`customerId` int NOT NULL,
+	`invoiceNumber` varchar(50) NOT NULL,
+	`seriesNumber` varchar(20) NOT NULL,
+	`issueDate` timestamp NOT NULL,
+	`dueDate` timestamp,
+	`status` enum('draft','issued','cancelled','replaced') NOT NULL DEFAULT 'draft',
+	`totalAmount` decimal(12,2) NOT NULL,
+	`taxAmount` decimal(12,2) DEFAULT '0',
+	`discountAmount` decimal(12,2) DEFAULT '0',
+	`notes` text,
+	`nfeKey` varchar(50),
+	`nfeProtocol` varchar(50),
+	`pdfUrl` varchar(500),
+	`xmlUrl` varchar(500),
+	`metadata` text,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `invoices_id` PRIMARY KEY(`id`),
+	CONSTRAINT `invoices_invoiceNumber_unique` UNIQUE(`invoiceNumber`)
+);
